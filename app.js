@@ -37,25 +37,14 @@
   };
 
   let tickHandle = null;
-  let audioCtx = null;
   let dockHideTimer = null;
+  const endSound = new Audio('sounds/timer-end.mp3');
 
   function beep() {
     if (!state.soundOn) return;
     try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = 880;
-      gain.gain.value = 0.001;
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
-      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
-      osc.start(now);
-      osc.stop(now + 0.42);
+      endSound.currentTime = 0;
+      endSound.play();
     } catch (e) {}
   }
 
