@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#000000" />
+<title>Pomodoro — StandBy</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app" data-mode="focus">
+
+    <!-- StandBy face: tap anywhere to wake controls -->
+    <main class="face" id="face">
+      <div class="face__top">
+        <span class="face__pill" id="modePill">
+          <span class="face__pill-dot"></span>
+          Focus
+        </span>
+      </div>
+
+      <div class="face__center">
+        <span class="face__time" id="timeLabel">25:00</span>
+        <span class="face__sub" id="subLabel">Session 1 of 4</span>
+      </div>
+
+      <div class="face__dots" id="sessionDots" aria-label="Sessions completed">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="face__track">
+        <div class="face__fill" id="progressFill"></div>
+      </div>
+    </main>
+
+    <!-- Control dock: hidden until tapped, like StandBy's wake-to-interact overlay -->
+    <div class="dock" id="dock">
+      <div class="dock__bar">
+        <button class="dock__btn" id="nightBtn" aria-label="Night mode">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M20.74 15.58A8.5 8.5 0 0 1 8.42 3.26a.6.6 0 0 0-.7-.86A10 10 0 1 0 21.6 16.3a.6.6 0 0 0-.86-.72Z"/></svg>
+        </button>
+
+        <div class="dock__segmented" id="segmented">
+          <button class="dock__seg is-active" data-mode="focus">Focus</button>
+          <button class="dock__seg" data-mode="short">Short</button>
+          <button class="dock__seg" data-mode="long">Long</button>
+          <span class="dock__thumb"></span>
+        </div>
+
+        <button class="dock__btn" id="settingsBtn" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.14.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L1.07 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.63-.05.94s.02.63.05.94L1.19 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.48.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.14-.56 1.62-.94l2.39.96c.21.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dock__transport">
+        <button class="dock__transport-btn dock__transport-btn--ghost" id="resetBtn" aria-label="Reset">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 5V2L7 7l5 5V9a5 5 0 1 1-5 5H5a7 7 0 1 0 7-9Z"/></svg>
+        </button>
+
+        <button class="dock__transport-btn dock__transport-btn--primary" id="playBtn" aria-label="Play">
+          <svg id="playIcon" viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+          <svg id="pauseIcon" viewBox="0 0 24 24" width="26" height="26" style="display:none"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+
+        <button class="dock__transport-btn dock__transport-btn--ghost" id="skipBtn" aria-label="Skip">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="sheet">
+    <div class="sheet__handle"></div>
+    <h2 class="sheet__title">Settings</h2>
+
+    <div class="sheet__row">
+      <label for="focusInput">Focus</label>
+      <div class="stepper">
+        <button data-target="focusInput" data-step="-1">−</button>
+        <span id="focusInput">25</span>
+        <button data-target="focusInput" data-step="1">+</button>
+      </div>
+    </div>
+    <div class="sheet__row">
+      <label for="shortInput">Short Break</label>
+      <div class="stepper">
+        <button data-target="shortInput" data-step="-1">−</button>
+        <span id="shortInput">5</span>
+        <button data-target="shortInput" data-step="1">+</button>
+      </div>
+    </div>
+    <div class="sheet__row">
+      <label for="longInput">Long Break</label>
+      <div class="stepper">
+        <button data-target="longInput" data-step="-1">−</button>
+        <span id="longInput">15</span>
+        <button data-target="longInput" data-step="1">+</button>
+      </div>
+    </div>
+    <div class="sheet__row">
+      <label for="soundToggle">Sound</label>
+      <button class="switch is-on" id="soundToggle"><span class="switch__knob"></span></button>
+    </div>
+
+    <button class="sheet__done" id="sheetDone">Done</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
