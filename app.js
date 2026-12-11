@@ -39,6 +39,20 @@
   let tickHandle = null;
   let dockHideTimer = null;
   const endSound = new Audio('sounds/timer-end.mp3');
+  let audioUnlocked = false;
+
+  // iOS Safari only allows Audio.play() inside a direct user-gesture
+  // handler, so unlock playback on the first tap and reuse the same
+  // element later when the timer ends (which fires from setInterval).
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    endSound.play().then(() => {
+      endSound.pause();
+      endSound.currentTime = 0;
+    }).catch(() => {});
+  }
+  document.addEventListener('pointerdown', unlockAudio, { once: true });
 
   function beep() {
     if (!state.soundOn) return;
