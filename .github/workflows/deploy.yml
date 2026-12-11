@@ -16,7 +16,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 56777
           script: |
-            cd /home/timer
+            cd /root/timer/timer
             git pull origin main
-            sudo systemctl restart timer
-            echo "✅ Bot restarted successfully"
+            systemctl restart timer
+            echo "✅ Timer restarted successfully"
