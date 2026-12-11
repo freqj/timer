@@ -15,12 +15,38 @@ python3 -m http.server 8080
 
 Then open `http://localhost:8080` (use landscape on a phone, or add to Home Screen for fullscreen).
 
-## Deploy
+## Deploy (your own VPS)
 
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which publishes this repo to GitHub Pages automatically.
+Pushing to `main` triggers `.github/workflows/deploy.yml`, which rsyncs the static files to your VPS over SSH.
 
-One-time setup after creating the GitHub repo:
+### One-time VPS setup
 
-1. Push this repo to GitHub.
-2. In the repo settings, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Push to `main` (or re-run the workflow) — the site will be published at `https://<username>.github.io/<repo>/`.
+1. Create a deploy directory, e.g. `/var/www/pomodoro`, owned by the SSH user you'll deploy as.
+2. Install nginx and use `deploy/nginx.conf` as a starting point:
+   ```bash
+   scp deploy/nginx.conf user@your-vps:/etc/nginx/sites-available/pomodoro
+   ssh user@your-vps
+   sed -i 's/your-domain.example.com/yourdomain.com/' /etc/nginx/sites-available/pomodoro
+   ln -s /etc/nginx/sites-available/pomodoro /etc/nginx/sites-enabled/
+   nginx -t && systemctl reload nginx
+   ```
+3. (Optional) Add HTTPS with `certbot --nginx -d yourdomain.com`.
+4. Generate a dedicated deploy key (no passphrase) and authorize it on the VPS:
+   ```bash
+   ssh-keygen -t ed25519 -f deploy_key -N ""
+   ssh-copy-id -i deploy_key.pub user@your-vps
+   ```
+
+### One-time GitHub repo setup
+
+Add these as **Settings → Secrets and variables → Actions → Repository secrets**:
+
+| Secret | Value |
+|---|---|
+| `VPS_HOST` | VPS IP or hostname |
+| `VPS_USER` | SSH user to deploy as |
+| `VPS_SSH_KEY` | Contents of the private `deploy_key` generated above |
+| `VPS_PATH` | Target directory, e.g. `/var/www/pomodoro` |
+| `VPS_PORT` | SSH port (optional, defaults to 22) |
+
+Push to `main` (or run the workflow manually from the Actions tab) and it will sync the site to the VPS path, where nginx serves it.
